@@ -104,15 +104,37 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .locked .res-inner{filter:blur(9px);opacity:.55;pointer-events:none;user-select:none}
 .gate h2{font:700 26px/1.15 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
 .gate p{color:var(--mut);margin:0;font-size:15px}
-.kicker{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 10px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#0071e3;background:#e8f1fd;border-radius:999px;padding:6px 12px;margin:0 0 18px}
+.hero-band{padding-top:clamp(40px,7vw,88px)}
+.hero-band h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.035em;max-width:15ch;margin-bottom:18px}
+.hero-band .lede{font-size:clamp(18px,1.8vw,21px);max-width:52ch}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:32px 0 0;padding:0;list-style:none;max-width:900px}
+.steps li{background:var(--panel);border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.4}
+.steps b{display:block;font:700 28px/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin-bottom:8px;color:#0071e3}
+.facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;color:var(--mut);font-size:14px}
+.facts span::before{content:"✓ ";color:#30b158;font-weight:700}
+.gate .lock{width:44px;height:44px;border-radius:12px;background:#e8f1fd;display:grid;place-items:center;margin-bottom:14px}
+.gate ul{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:6px;font-size:15px}
+.gate li::before{content:"✓";color:#30b158;font-weight:700;margin-right:8px}
+.gate .small{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}
+.about{margin-top:56px;padding:28px;border-radius:20px;background:var(--panel);display:grid;gap:6px;max-width:900px}
+.about h2{font-size:21px;margin:0}
+.about p{margin:0;color:var(--mut)}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
 @media(max-width:900px){.locked .res{order:0}}
 </style>
 </head>
 <body data-root="../">
-<div class="band"><div class="wrap">
-<p class="kicker">Outil gratuit, tiré de ma vidéo sur l'équation du cycliste</p>
+<div class="band hero-band"><div class="wrap">
+<p class="kicker">Simulateur gratuit · tiré de ma vidéo sur l'équation du cycliste</p>
 <h1>Quoi acheter en premier pour aller plus vite à vélo</h1>
-<p class="lede">L'équation de puissance du cycliste range chaque achat selon les secondes qu'il te fait gagner, à toi, sur ton parcours. Le classement suit le prix par watt : du gratuit au plus cher.</p>
+<p class="lede">Casque aéro, prolongateurs, roues, chambres latex… Le simulateur calcule combien de secondes chaque achat te fait gagner, à toi, sur ta course, et les classe du plus rentable au moins rentable.</p>
+<ol class="steps">
+<li><b>1</b>Entre ton poids, ta puissance et ta vitesse sur le plat.</li>
+<li><b>2</b>Choisis ta pratique, ton terrain et ton budget.</li>
+<li><b>3</b>Découvre ton ordre d'achat, noté de S à D.</li>
+</ol>
+<p class="facts"><span>17 achats comparés</span><span>Sources citées pour chaque chiffre</span><span>Gratuit</span></p>
 
 <div class="grid">
 <form class="panel" id="f" autocomplete="off">
@@ -146,14 +168,17 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 <section class="res" aria-live="polite">
 <div class="gate">
+<div class="lock" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0071e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
 <h2>Ton classement est prêt.</h2>
-<p>Entre ton prénom et ton email pour le voir. Tu recevras aussi le lien par email, pour le retrouver plus tard.</p>
+<p>Entre ton prénom et ton email pour le débloquer.</p>
+<ul><li>Le temps que tu gagnes sur ta course</li><li>Ton ordre d'achat, euro par euro</li><li>La tier list de S à D</li></ul>
 <form class="dr-form" data-ressource="simulateur-velo" data-gate novalidate>
 <input type="text" name="prenom" placeholder="Prénom" autocomplete="given-name" aria-label="Ton prénom" required>
 <input type="email" name="email" placeholder="ton@email.fr" autocomplete="email" aria-label="Ton adresse email" required>
 <label class="dr-consent"><input type="checkbox"> J'accepte de recevoir les emails de Dimitri Rouire : l'accès au simulateur, puis mes emails sport (entraînement, ma prépa Ironman 70.3, nouveaux outils). Désinscription en un clic, à tout moment.</label>
 <button class="dr-btn blue" type="submit">Voir mon classement</button>
 </form>
+<p class="small">Tu reçois aussi le lien par email, pour le retrouver plus tard.</p>
 </div>
 <div class="res-inner">
 <div class="big">
@@ -185,6 +210,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <div class="scroll"><table><thead><tr><th>Achat</th><th class="num">Gain à 40 km/h</th><th class="num">Prix</th><th>Source</th></tr></thead><tbody id="src"></tbody></table></div>
 </details>
 </div>
+<section class="about">
+<h2>Pourquoi ce simulateur</h2>
+<p>Je suis Dimitri, ingénieur, et je prépare mon premier Ironman 70.3, à Vichy en août 2027. Avant d'acheter quoi que ce soit, j'ai voulu savoir ce qui fait vraiment gagner du temps. Je raconte toute la préparation sur ma <a href="https://www.youtube.com/@dimitrirouire">chaîne YouTube</a>.</p>
+</section>
 </div></div>
 
 <script>
