@@ -22,7 +22,7 @@ window.DR_CONFIG = {
   },
   files: {},
   socials: {
-    youtube: "", // À COMPLÉTER : lien de la chaîne YouTube Dimitri Rouire
+    youtube: "https://www.youtube.com/@dimitrirouire",
     instagram: "https://www.instagram.com/dimitrirouire/",
     strava: "https://www.strava.com/athletes/19681428"
   },
