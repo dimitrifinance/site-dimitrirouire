@@ -8,9 +8,9 @@
 <meta property="og:title" content="Quoi acheter en premier pour aller plus vite à vélo">
 <meta property="og:description" content="Le simulateur gratuit qui classe chaque achat vélo selon les secondes qu'il te fait gagner, à toi.">
 <script>
-/* Déjà inscrit sur cet appareil, ou lien ?acces=1 de l'email : direction le simulateur. */
-try{var q=new URLSearchParams(location.search);if(q.has("acces"))localStorage.setItem("dr_acces_simulateur-velo","1");
-if(localStorage.getItem("dr_acces_simulateur-velo")==="1")location.replace("outil/"+location.search)}catch(e){}
+/* Seul le lien ?acces=1 de l'email ouvre le simulateur directement.
+   Sinon, cette page affiche TOUJOURS le formulaire d'inscription (c'est le lead magnet). */
+try{var q=new URLSearchParams(location.search);if(q.has("acces")){localStorage.setItem("dr_acces_simulateur-velo","1");location.replace("outil/"+location.search)}}catch(e){}
 </script>
 <link rel="stylesheet" href="../assets/style.css">
 <style>
@@ -43,10 +43,11 @@ if(localStorage.getItem("dr_acces_simulateur-velo")==="1")location.replace("outi
 <button class="dr-btn blue" type="submit">Accéder au simulateur →</button>
 </form>
 <p class="lp-legal">En t'inscrivant, tu reçois l'accès par email, puis mes emails sport (entraînement, ma prépa Ironman 70.3, nouveaux outils). Désinscription en un clic, à tout moment. <a href="../confidentialite/" target="_blank" rel="noopener">Confidentialité</a>.</p>
+<p class="lp-legal">Déjà inscrit ? Ton lien d'accès est dans l'email « Ton accès au simulateur vélo ».</p>
 </div>
 </div>
 </main>
 <script src="../assets/config.js?v=2"></script>
-<script src="../assets/site.js?v=2"></script>
+<script src="../assets/site.js?v=3"></script>
 </body>
 </html>

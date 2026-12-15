@@ -59,7 +59,10 @@
   /* Formulaires : <form class="dr-form" data-ressource="slug"> avec prénom + email + case. */
   for (const form of document.querySelectorAll("form.dr-form[data-ressource]")) {
     const r = form.dataset.ressource;
-    if (form.dataset.gate !== undefined && unlocked(r)) { unlock(r, form.dataset.next); continue; }
+    /* Page d'inscription avec data-next : on montre toujours le formulaire, même si
+       l'accès est mémorisé (seul ?acces=1 saute l'inscription). */
+    const viaEmail = new URLSearchParams(location.search).has("acces");
+    if (form.dataset.gate !== undefined && (form.dataset.next ? viaEmail : unlocked(r))) { unlock(r, form.dataset.next); continue; }
     const msg = document.createElement("p");
     msg.className = "dr-msg";
     msg.setAttribute("role", "status");
