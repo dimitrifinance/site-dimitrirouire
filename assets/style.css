@@ -1,0 +1,51 @@
+/* DA Dimitri Rouire : Apple, fond blanc, chiffres lisibles, sport.
+   Encre #1d1d1f, gris #6e6e73, filets #e5e5ea, panneaux #f5f5f7,
+   bleu #0071e3 (liens, accent). Boutons pilule noirs. Toujours en clair. */
+:root{color-scheme:light;--dr-bg:#fff;--dr-ink:#1d1d1f;--dr-mut:#6e6e73;--dr-line:#e5e5ea;--dr-panel:#f5f5f7;--dr-blue:#0071e3}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--dr-ink)}
+body{font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--dr-blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.dr-wrap{max-width:calc(1240px + 2*max(5vw,16px));margin:0 auto;padding:0 max(5vw,16px)}
+.dr-top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--dr-line)}
+.dr-top .dr-wrap{display:flex;align-items:center;justify-content:space-between;height:52px;gap:16px}
+.dr-logo{font-weight:700;letter-spacing:-.01em;color:var(--dr-ink);font-size:17px}
+.dr-logo:hover{text-decoration:none}
+.dr-nav{display:flex;gap:22px;font-size:14px}
+.dr-nav a{color:var(--dr-ink)}
+.dr-nav a[aria-current]{color:var(--dr-mut)}
+.dr-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:var(--dr-ink);color:#fff;font-family:inherit;font-weight:600;font-size:16px;line-height:1;cursor:pointer;text-decoration:none!important}
+.dr-btn:hover{background:#000}
+.dr-btn[disabled]{opacity:.5;cursor:wait}
+.dr-btn.blue{background:var(--dr-blue)}
+.dr-hero{padding:clamp(48px,9vw,120px) 0 clamp(32px,5vw,64px)}
+.dr-kicker{font-size:15px;font-weight:600;color:var(--dr-mut);margin:0 0 10px}
+.dr-h1{font:700 clamp(40px,6vw,72px)/1.04 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.03em;margin:0 0 16px;text-wrap:balance;max-width:16ch}
+.dr-lead{font-size:clamp(19px,2vw,23px);color:var(--dr-mut);max-width:40ch;margin:0}
+.dr-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding-bottom:80px}
+.dr-card{display:block;background:var(--dr-panel);border-radius:20px;padding:28px;color:var(--dr-ink)}
+.dr-card:hover{text-decoration:none;background:#ececf0}
+.dr-card .tag{font-size:13px;font-weight:600;color:var(--dr-blue)}
+.dr-card h2{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin:8px 0}
+.dr-card p{color:var(--dr-mut);margin:0 0 14px;font-size:16px}
+.dr-card .more{font-weight:600;color:var(--dr-blue)}
+.dr-doc{max-width:720px;padding:64px 0 96px}
+.dr-doc h1{font-size:40px;letter-spacing:-.02em;margin:0 0 24px}
+.dr-doc h2{font-size:21px;margin:32px 0 8px}
+.dr-doc p{color:#424245}
+/* Formulaire d'accès */
+.dr-form{display:grid;gap:10px;margin-top:16px}
+.dr-form input[type=text],.dr-form input[type=email]{width:100%;font-family:inherit;font-size:17px;line-height:1.2;padding:13px 14px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;color:var(--dr-ink)}
+.dr-form input:focus-visible{outline:3px solid rgba(0,113,227,.35);outline-offset:1px;border-color:var(--dr-blue)}
+.dr-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--dr-mut);cursor:pointer;text-align:left}
+.dr-consent input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--dr-blue);flex:none}
+.dr-msg{font-size:15px;margin:10px 0 0;min-height:1em}
+.dr-msg.err{color:#d70015}
+.dr-msg.ok{color:#1d7d32}
+/* Pied de page */
+.dr-foot{border-top:1px solid var(--dr-line);background:var(--dr-panel);color:var(--dr-mut);font-size:13px;padding:28px 0 40px}
+.dr-foot .dr-wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px}
+.dr-foot a{color:var(--dr-ink)}
+.dr-foot .links{display:flex;flex-wrap:wrap;gap:8px 20px}
+@media (max-width:640px){.dr-nav a.hide-sm{display:none}}

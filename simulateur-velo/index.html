@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur : quoi acheter en premier pour aller plus vite à vélo · Dimitri Rouire</title>
+<meta name="description" content="Entre ton poids, ta puissance, ta vitesse et ton budget : le simulateur classe les achats vélo selon les secondes qu'ils te font gagner, à toi. Gratuit.">
+<meta property="og:title" content="Quoi acheter en premier pour aller plus vite à vélo">
+<meta property="og:description" content="Entre ton poids, ta puissance, ta vitesse et ton budget : le simulateur classe les achats vélo selon les secondes qu'ils te font gagner, à toi. Gratuit.">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm Apple-like, numbers first
+   IDEA a bike shop receipt sorted by what each euro buys in seconds
+   PICTURE the live ranked list: big total time gained, then one bar per purchase
+   COLOUR white ground, near-black ink, blue aero, orange rolling, purple drivetrain, green weight
+   TYPE Inter (system SF where available)
+   LAYOUT laptop: inputs panel left 360px, result right; phone: title, result, inputs */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#e5e5ea,#2c2c2e);--panel:light-dark(#f5f5f7,#1c1c1e);--field:light-dark(#ffffff,#2c2c2e);--blue:#0a84ff;--aero:#0a84ff;--roll:#ff9f0a;--trans:#bf5af2;--mass:#30b158}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,4.4vw,48px)/1.05 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.025em;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mut);font-size:17px;max-width:62ch;margin:0}
+.grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:40px;margin-top:32px;align-items:start}
+.panel{background:var(--panel);border-radius:18px;padding:22px}
+.panel h2{font-size:15px;font-weight:600;margin:18px 0 8px}
+.panel h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;margin:8px 0}
+.row label{font-size:15px}
+.unit{position:relative}
+.unit input{width:100%;font:16px/1 inherit;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.unit span{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;pointer-events:none}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+.seg{display:flex;background:var(--field);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 14px/1.2 inherit;padding:6px 8px;cursor:pointer}
+[hidden]{display:none!important}
+.seg[data-k=pos] button{flex-basis:40%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{min-height:36px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:18px;padding:4px 12px;font:500 14px inherit;cursor:pointer}
+.owned{display:grid;gap:2px}
+.owned label{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px;cursor:pointer}
+.owned input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.cda{margin-top:10px;font-size:14px;color:var(--mut)}
+.cda b{color:var(--ink);font-variant-numeric:tabular-nums}
+.big{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.big .n{font:700 clamp(48px,8vw,84px)/1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big .k{font-size:15px;color:var(--mut);margin-top:6px}
+.big .m{font:600 clamp(24px,3vw,32px)/1 -apple-system,Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sec{font:600 20px/1.2 -apple-system,Inter,sans-serif;letter-spacing:-.01em;margin:28px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.it .r{font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+.it .nm{font-weight:600;font-size:16px}
+.it .nm{display:flex;align-items:center;gap:9px}
+.it .nm::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.stats{grid-column:2/4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.st b{display:block;font:700 clamp(19px,2.2vw,24px)/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st small{font-size:13px;color:var(--mut)}
+.st.time b{color:var(--c)}
+.st .free{color:#30b158}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:0 0 6px}
+.tiers{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px;min-height:64px}
+.trow>.tl{border-radius:12px;display:grid;place-items:center;font:800 26px/1 -apple-system,Inter,sans-serif;color:#fff}
+.trow>.tc{background:var(--panel);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.chip{background:var(--field);border-left:5px solid var(--c);border-radius:8px;padding:7px 10px;font-size:14px;font-weight:600;line-height:1.25}
+.chip small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+.chip.out{opacity:.45}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.it .tr{grid-column:2/4;margin-top:6px;height:10px;background:var(--panel);border-radius:5px;overflow:hidden}
+.it .tr i{display:block;height:100%;border-radius:5px}
+.tier{font:700 15px/1 inherit;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff}
+.t-S{background:#ff375f}.t-A{background:#ff9f0a}.t-B{background:#ffcc00;color:#1d1d1f}.t-C{background:#30b158}.t-D{background:#8e8e93}
+.it.out{opacity:.45}
+.term{display:inline-flex;align-items:center;gap:5px}
+.term::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.avoid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px}
+.card b{display:block;font-size:15px}
+.card span{font-size:13px;color:var(--mut)}
+.foot{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;font-size:14px;color:var(--mut)}
+.foot a{color:var(--blue)}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:36px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:20px 0;color:var(--mut)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(prefers-reduced-motion:no-preference){.it .tr i{transition:width .4s ease}}
+
+/* Accès : le classement reste flouté tant que la personne ne s'est pas inscrite */
+.gate{display:none}
+.locked .gate{display:block;position:sticky;top:72px;z-index:5;margin:0 auto 28px;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 40px rgba(0,0,0,.08)}
+.locked .res-inner{filter:blur(9px);opacity:.55;pointer-events:none;user-select:none}
+.gate h2{font:700 26px/1.15 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.gate p{color:var(--mut);margin:0;font-size:15px}
+.kicker{font-size:15px;font-weight:600;color:var(--mut);margin:0 0 10px}
+@media(max-width:900px){.locked .res{order:0}}
+</style>
+</head>
+<body data-root="../">
+<div class="band"><div class="wrap">
+<p class="kicker">Outil gratuit, tiré de ma vidéo sur l'équation du cycliste</p>
+<h1>Quoi acheter en premier pour aller plus vite à vélo</h1>
+<p class="lede">L'équation de puissance du cycliste range chaque achat selon les secondes qu'il te fait gagner, à toi, sur ton parcours. Le classement suit le prix par watt : du gratuit au plus cher.</p>
+
+<div class="grid">
+<form class="panel" id="f" autocomplete="off">
+<h2>Toi et ton vélo</h2>
+<div class="row"><label for="mr">Ton poids</label><div class="unit"><input id="mr" type="number" inputmode="decimal" min="35" max="150" step="0.5" value="70"><span>kg</span></div></div>
+<div class="row"><label for="mb">Poids du vélo</label><div class="unit"><input id="mb" type="number" inputmode="decimal" min="5" max="20" step="0.1" value="8.5"><span>kg</span></div></div>
+<div class="row"><label for="p">Puissance moyenne</label><div class="unit"><input id="p" type="number" inputmode="numeric" min="60" max="500" step="5" value="200"><span>W</span></div></div>
+<div class="row"><label for="v">Vitesse à cette puissance, sur le plat sans vent</label><div class="unit"><input id="v" type="number" inputmode="decimal" min="15" max="55" step="0.5" value="34"><span>km/h</span></div></div>
+<p class="cda">Ton aérodynamisme estimé (CdA) : <b id="cda">–</b></p>
+<p class="note">Pas besoin de ta taille : ta vitesse à une puissance donnée mesure directement ton aérodynamisme, gabarit et position compris. C'est plus précis qu'une estimation à partir de la taille.</p>
+
+<h2>Ta position actuelle</h2>
+<div class="seg" data-k="pos">
+<button type="button" data-v="tendus">Cocottes, bras tendus</button><button type="button" data-v="creux">Mains en bas, dans le creux</button><button type="button" data-v="cocottes">Cocottes, avant-bras à plat</button><button type="button" data-v="prolong">Prolongateurs</button>
+</div>
+<p class="note">Surprise : les mains dans le creux sont moins aérodynamiques que les avant-bras à plat sur les cocottes, d'environ 16 W à 40 km/h (test terrain d'un seul cycliste).</p>
+
+<h2>Ta pratique</h2>
+<div class="seg" data-k="disc"><button type="button" data-v="tri">Triathlon ou chrono</button><button type="button" data-v="route">Route en groupe</button></div>
+<div class="seg" data-k="terr" style="margin-top:8px"><button type="button" data-v="plat">Plat</button><button type="button" data-v="vallon">Vallonné</button><button type="button" data-v="montagne">Montagne</button></div>
+<div class="row" style="margin-top:12px"><label for="d">Distance de ta course</label><div class="unit"><input id="d" type="number" inputmode="numeric" min="10" max="400" step="1" value="90"><span>km</span></div></div>
+
+<h2>Ton budget</h2>
+<div class="row"><label for="b">Budget</label><div class="unit"><input id="b" type="number" inputmode="numeric" min="0" max="20000" step="10" value="500"><span>€</span></div></div>
+<div class="chips" id="bchips"><button type="button" data-b="0">0 €</button><button type="button" data-b="200">200 €</button><button type="button" data-b="500">500 €</button><button type="button" data-b="1500">1 500 €</button><button type="button" data-b="15000">15 000 €</button></div>
+
+<h2>Ce que tu as déjà</h2>
+<div class="owned" id="owned"></div>
+<p class="note">Tes réglages restent dans ce navigateur.</p>
+</form>
+
+<section class="res" aria-live="polite">
+<div class="gate">
+<h2>Ton classement est prêt.</h2>
+<p>Entre ton prénom et ton email pour le voir. Tu recevras aussi le lien par email, pour le retrouver plus tard.</p>
+<form class="dr-form" data-ressource="simulateur-velo" data-gate novalidate>
+<input type="text" name="prenom" placeholder="Prénom" autocomplete="given-name" aria-label="Ton prénom" required>
+<input type="email" name="email" placeholder="ton@email.fr" autocomplete="email" aria-label="Ton adresse email" required>
+<label class="dr-consent"><input type="checkbox"> J'accepte de recevoir les emails de Dimitri Rouire : l'accès au simulateur, puis mes emails sport (entraînement, ma prépa Ironman 70.3, nouveaux outils). Désinscription en un clic, à tout moment.</label>
+<button class="dr-btn blue" type="submit">Voir mon classement</button>
+</form>
+</div>
+<div class="res-inner">
+<div class="big">
+<div><div class="n" id="tot">–</div><div class="k" id="totk">gagnées</div></div>
+<div><div class="m" id="spent">–</div><div class="k">dépensés</div></div>
+<div><div class="m" id="weq">–</div><div class="k">équivalent en puissance</div></div>
+</div>
+<h2 class="sec">Ton ordre d'achat</h2>
+<p class="sub">Chaque ligne compte ce qu'elle ajoute une fois les précédentes faites. La barre montre le temps gagné. Les lignes grisées dépassent ton budget.</p>
+<div class="seg" data-k="view" style="max-width:320px;margin-bottom:12px"><button type="button" data-v="liste">Liste</button><button type="button" data-v="tier">Tier list</button></div>
+<p class="legend"><span class="term" style="--c:var(--aero)">Aéro</span><span class="term" style="--c:var(--roll)">Roulement</span><span class="term" style="--c:var(--trans)">Transmission</span><span class="term" style="--c:var(--mass)">Gravité</span></p>
+<ol class="list" id="list"></ol>
+<div class="tiers" id="tiers" hidden></div>
+
+<h2 class="sec">Gratuit, à faire aussi</h2>
+<div class="avoid" id="free"></div>
+
+<h2 class="sec">À ne pas acheter pour la vitesse</h2>
+<p class="sub">Note D : plus de 100 € par watt, ou un gain plus petit que la marge d'erreur des souffleries.</p>
+<div class="avoid" id="avoid"></div>
+</div>
+</section>
+</div>
+
+<div class="foot">
+<p><b style="color:var(--ink)">Comment c'est calculé.</b> Puissance × rendement = ½ ρ CdA v³ + Crr m g v + m g v sin(pente), le modèle validé par Martin et al. (1998), à ±3 W sur route. Ton CdA vient de ta puissance et de ta vitesse sur le plat, avec ρ = 1,2 kg/m³, un rendement de 97 % et des pneus d'entrée de gamme (Crr ≈ 0,005). Chaque gain mesuré en soufflerie ou en labo à 40 km/h est converti en baisse de CdA, de Crr ou en watts de transmission, puis on recalcule ton temps à puissance égale. Vallonné : 70 % de plat, 15 % de montée et 15 % de descente à 4 %. Montagne : 50 % de plat, 25 % à +7 % et 25 % à −7 %, vitesse plafonnée à 70 km/h. Notes : S gratuit ou moins de 5 €/W, A 5 à 15, B 15 à 30, C 30 à 100, D au-delà.</p>
+<p>Limites : chaque test porte sur un cycliste, une position et une vitesse, et les gains ne s'additionnent jamais parfaitement. Prends les secondes comme des ordres de grandeur.</p>
+<details><summary>Les chiffres utilisés et leurs sources</summary>
+<div class="scroll"><table><thead><tr><th>Achat</th><th class="num">Gain à 40 km/h</th><th class="num">Prix</th><th>Source</th></tr></thead><tbody id="src"></tbody></table></div>
+</details>
+</div>
+</div></div>
+
+<script>
+{
+const RHO=1.2,G=9.81,ETA=0.97,CRR0=0.005,V40=40/3.6,K_AERO=0.5*RHO*V40**3,K_ROLL=80*G*V40,VMAX=70/3.6;
+const TERMS={aero:["Aéro","var(--aero)"],roll:["Roulement","var(--roll)"],trans:["Transmission","var(--trans)"],mass:["Gravité","var(--mass)"]};
+const BR="https://www.bikeradar.com/features/tech/best-value-aero-upgrades",CN="https://www.cyclingnews.com/features/wind-tunnel-clothing-test-budget-vs-aero-jersey-skinsuit-vs-super-suit-socks-vs-no-socks-and-more";
+const ITEMS=[
+{id:"position",n:"Avant-bras à plat sur les cocottes",t:"aero",w:33,p:0,src:["BikeRadar",BR]},
+{id:"prolong",n:"Prolongateurs",t:"aero",w:47,p:137,src:["BikeRadar",BR],tri:1},
+{id:"rasees",n:"Jambes rasées",t:"aero",w:10,p:0,src:["BikeRadar","https://www.bikeradar.com/road/gear/article/shave-your-legs-save-precious-seconds-44601/"]},
+{id:"bidon",n:"Bidon bien placé",t:"aero",w:3.6,p:20,src:["AeroCoach","https://aero-coach.co.uk/water-bottle-testing"]},
+{id:"cintre",n:"Cintre plus étroit",t:"aero",w:3.6,p:25,src:["BikeRadar",BR]},
+{id:"couvre",n:"Couvre-chaussures aéro",t:"aero",w:6.3,p:64,src:["Cyclingnews",CN]},
+{id:"casque",n:"Casque aéro",t:"aero",w:11,p:292,src:["BikeRadar",BR]},
+{id:"combi",n:"Combinaison ou trifonction ajustée",t:"aero",w:10,p:280,src:["Cyclingnews",CN]},
+{id:"roues",n:"Roues aéro",t:"aero",w:15,p:1110,src:["BikeRadar",BR]},
+{id:"chaussettes",n:"Chaussettes aéro",t:"aero",w:0.5,p:33,src:["BikeRadar",BR]},
+{id:"velo",n:"Vélo aéro haut de gamme",t:"aero",w:21,p:14600,src:["Cyclingnews",CN]},
+{id:"latex",n:"Chambres latex",t:"roll",w:7,p:25,src:["AeroCoach via road.cc","https://road.cc/?p=85629"]},
+{id:"pneus",n:"Pneus haut de gamme",t:"roll",w:9,p:120,src:["Bicycle Rolling Resistance","https://bicyclerollingresistance.com/road-bike-reviews/vittoria-corsa-speed-tubular-2017"]},
+{id:"cire",n:"Chaîne propre et cirée",t:"trans",w:3,p:70,src:["Friction Facts","https://cdn.shopify.com/s/files/1/0726/7542/6606/files/velonews-friction-facts-chain-lube-tests-combined.pdf"]},
+{id:"chape",n:"Chape et galets oversize",t:"trans",w:1.8,p:585,src:["Friction Facts via BikeRadar","https://www.bikeradar.com/features/friction-facts-bigger-pulleys-really-are-more-efficient"]},
+{id:"ceram",n:"Roulements céramiques",t:"trans",w:1,p:349,src:["Friction Facts via BikeRadar","https://www.bikeradar.com/us/road/gear/article/friction-facts-measuring-bottom-bracket-drag-39233/"]},
+{id:"leger",n:"Vélo plus léger de 1 kg",t:"mass",kg:1,p:1500,src:["Calcul avec l'équation, prix indicatif",""]}
+];
+const TERR={plat:[[1,0]],vallon:[[.7,0],[.15,.04],[.15,-.04]],montagne:[[.5,0],[.25,.07],[.25,-.07]]};
+const $=id=>document.getElementById(id);
+const S={view:"liste",pos:"tendus",disc:"tri",terr:"plat",owned:[]};
+const NUM=["mr","mb","p","v","d","b"];
+try{const s=JSON.parse(localStorage.getItem("simAchatsVelo")||"null");if(s){Object.assign(S,s.S||{});if(!["tendus","creux","cocottes","prolong"].includes(S.pos))S.pos="tendus";NUM.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtT=s=>{s=Math.round(s);if(s<60)return s+" s";if(s>=3600){const h=Math.floor(s/3600),mm=Math.round((s%3600)/60);return h+" h "+String(mm).padStart(2,"0")}const m=Math.floor(s/60),r=s%60;return m+" min "+String(r).padStart(2,"0")+" s"};
+const fmtE=e=>e===0?"Gratuit":Math.round(e).toLocaleString("fr-FR")+" €";
+const fmtW=w=>(w<10?w.toFixed(1).replace(".",","):Math.round(w))+" W";
+const tierOf=(price,weq,ref)=>{if(ref<2)return"D";if(price===0)return"S";const r=price/weq;return r<5?"S":r<15?"A":r<30?"B":r<100?"C":"D"};
+
+function speed(st,P,g){const th=Math.atan(g),Pw=P*ETA+st.tw,a=0.5*RHO*st.cda,b=st.crr*st.m*G*Math.cos(th)+st.m*G*Math.sin(th);
+ let lo=0.2,hi=30;if(a*hi**3+b*hi-Pw<0)return VMAX;for(let i=0;i<60;i++){const mid=(lo+hi)/2;(a*mid**3+b*mid-Pw>0)?hi=mid:lo=mid}return Math.min(lo,VMAX)}
+function time(st,P,course,dist){return course.reduce((t,[f,g])=>t+dist*1000*f/speed(st,P,g),0)}
+function apply(st,it,ctx){const s={...st};
+ if(it.t==="aero"){let w=it.w;if(it.id==="position")w=33-ctx.lvl;if(it.id==="prolong")w=47-ctx.lvl;s.cda=Math.max(0.17,s.cda-w/K_AERO)}
+ else if(it.t==="roll")s.crr=Math.max(0.002,s.crr-it.w/K_ROLL);
+ else if(it.t==="trans")s.tw+=it.w;
+ else if(it.t==="mass")s.m-=it.kg;
+ return s}
+function weqOf(base,P,T,course,dist){if(T>=time(base,P,course,dist))return 0;let lo=0,hi=400;for(let i=0;i<40;i++){const mid=(lo+hi)/2;(time(base,P+mid,course,dist)>T)?lo=mid:hi=mid}return(lo+hi)/2}
+
+function ownedUI(){const avail=ITEMS.filter(i=>!["position","prolong"].includes(i.id));
+ $("owned").innerHTML=avail.map(i=>`<label><input type="checkbox" value="${i.id}" ${S.owned.includes(i.id)?"checked":""}>${esc(i.n)}</label>`).join("")}
+function segUI(){document.querySelectorAll(".seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",S[sg.dataset.k]===b.dataset.v)))}
+
+function run(){
+ const val=k=>parseFloat($(k).value),mr=val("mr"),mb=val("mb"),P=val("p"),vk=val("v"),dist=val("d"),bud=Math.max(0,val("b")||0);
+ try{localStorage.setItem("simAchatsVelo",JSON.stringify({S,...Object.fromEntries(NUM.map(k=>[k,$(k).value]))}))}catch(e){}
+ if(![mr,mb,P,vk,dist].every(x=>x>0)){$("list").innerHTML='<li class="empty">Remplis ton poids, ta puissance, ta vitesse et la distance.</li>';return}
+ const m=mr+mb,v=vk/3.6,own=new Set(S.owned);
+ let crr=CRR0;ITEMS.forEach(i=>{if(i.t==="roll"&&own.has(i.id))crr-=i.w/K_ROLL});
+ const cda=(P*ETA-crr*m*G*v)/(0.5*RHO*v**3);
+ $("cda").textContent=cda>0?cda.toFixed(3).replace(".",","):"incohérent";
+ if(!(cda>0.12&&cda<0.8)){$("list").innerHTML='<li class="empty">Avec cette puissance et cette vitesse, l\'aérodynamisme calculé n\'est pas réaliste. Vérifie que la vitesse a été mesurée sur le plat, sans vent, à cette puissance.</li>';["tot","spent","weq"].forEach(k=>$(k).textContent="–");$("free").innerHTML=$("avoid").innerHTML="";return}
+ const course=TERR[S.terr],base={cda,crr,m,tw:0},T0=time(base,P,course,dist);
+ const LV={tendus:0,creux:16,cocottes:33,prolong:47},ctx={lvl:LV[S.pos]};
+ let pool=ITEMS.filter(i=>!own.has(i.id)&&!(i.id==="position"&&ctx.lvl>=33)&&!(i.id==="prolong"&&(ctx.lvl>=47||S.disc==="route")));
+ const avoid=[],order=[];let st=base,Tc=T0;
+ // D items judged alone from current base
+ pool=pool.filter(i=>{const T=time(apply(base,i,ctx),P,course,dist),w=weqOf(base,P,T,course,dist);const tr=tierOf(i.p,w,i.w??99);if(tr==="D"){avoid.push({i,w,s:T0-T});return false}return true});
+ while(pool.length){let best=null;
+  for(const i of pool){const s2=apply(st,i,ctx),T=time(s2,P,course,dist),w=weqOf(st,P,T,course,dist),r=i.p===0?-w:(w>0.01?i.p/w:1e9);if(!best||r<best.r)best={i,s2,T,w,r}}
+  order.push({...best,gain:Tc-best.T});st=best.s2;Tc=best.T;if(best.i.id==="position")ctx.lvl=33;if(best.i.id==="prolong")ctx.lvl=47;pool=pool.filter(i=>i!==best.i)}
+ let left=bud,sb=base,ctx2={lvl:LV[S.pos]};
+ order.forEach(o=>{o.in=o.i.p<=left;if(o.in){left-=o.i.p;sb=apply(sb,o.i,ctx2);if(o.i.id==="position")ctx2.lvl=33;if(o.i.id==="prolong")ctx2.lvl=47}});
+ const Tb=time(sb,P,course,dist),gain=T0-Tb,spent=bud-left,wq=weqOf(base,P,Tb,course,dist);
+ $("tot").textContent=fmtT(gain);$("totk").textContent="gagnées sur "+Math.round(dist)+" km, pour un temps actuel de "+fmtT(T0);
+ $("spent").textContent=fmtE(spent).replace("Gratuit","0 €");$("weq").textContent="+"+fmtW(wq);
+ const mx=Math.max(1,...order.map(o=>o.gain));
+ const eW=o=>o.i.p?Math.round(o.i.p/Math.max(o.w,.01)).toLocaleString("fr-FR")+" €/W":"0 €/W";
+ $("list").innerHTML=order.length?order.map((o,k)=>{const tr=tierOf(o.i.p,o.w,o.i.w??99),tc=TERMS[o.i.t][1];return`<li class="it${o.in?"":" out"}" style="--c:${tc}"><span class="r">${k+1}</span><span class="nm">${esc(o.i.n)}</span><span class="tier t-${tr}" title="Note ${tr}">${tr}</span><span class="stats"><span class="st time"><b>−${fmtT(o.gain)}</b><small>temps gagné</small></span><span class="st"><b>${fmtW(o.w)}</b><small>gagnés pour toi</small></span><span class="st"><b class="${o.i.p?"":"free"}">${fmtE(o.i.p)}</b><small>${o.in?"prix":"hors budget"}</small></span><span class="st"><b>${eW(o)}</b><small>prix par watt</small></span></span><span class="tr"><i style="width:${(o.gain/mx*100).toFixed(1)}%;background:${tc}"></i></span></li>`}).join(""):'<li class="empty">Tu as déjà tout ce qui vaut le coup. Le reste se joue sur l\'entraînement.</li>';
+ const all=[...order.map(o=>({i:o.i,w:o.w,s:o.gain,in:o.in,tr:tierOf(o.i.p,o.w,o.i.w??99)})),...avoid.map(a=>({...a,in:false,tr:"D"}))];
+ $("tiers").innerHTML=["S","A","B","C","D"].map(t=>`<div class="trow"><div class="tl t-${t}">${t}</div><div class="tc">${all.filter(x=>x.tr===t).map(x=>`<span class="chip${x.in||t==="D"?"":" out"}" style="--c:${TERMS[x.i.t][1]}">${esc(x.i.n)}<small>−${fmtT(x.s)} · ${fmtE(x.i.p)}</small></span>`).join("")}</div></div>`).join("");
+ $("list").hidden=S.view==="tier";$("tiers").hidden=S.view!=="tier";
+ const kg=time({...base,m:m-1},P,course,dist);
+ $("free").innerHTML=`<div class="card"><b>Pression optimale</b><span>Plus gonflé n'est pas plus rapide : au-delà d'un seuil, les vibrations font remonter les pertes. Gain réel mais impossible à chiffrer sans ta route.</span></div><div class="card"><b>Perdre 1 kg soi-même</b><span>Exactement le même effet qu'un vélo 1 kg plus léger : −${fmtT(T0-kg)} sur ton parcours. Hors matériel, à voir avec ton coach.</span></div><div class="card"><b>Augmenter ta puissance</b><span>L'entraînement, la nutrition, le sommeil agissent sur P, le seul côté de l'équation qui ne s'achète pas.</span></div>`;
+ $("avoid").innerHTML=avoid.map(a=>`<div class="card"><b>${esc(a.i.n)}</b><span>${fmtE(a.i.p)} pour −${fmtT(a.s)}, ≈ ${fmtW(a.w)}${a.w>0.05&&a.i.p?" · "+Math.round(a.i.p/a.w).toLocaleString("fr-FR")+" €/W":""}</span></div>`).join("")+`<div class="card"><b>Tubeless</b><span>Pas plus rapide que des chambres latex : l'écart reste dans la marge d'erreur des tests.</span></div>`;
+}
+$("src").innerHTML=ITEMS.map(i=>`<tr><td>${esc(i.n)}</td><td class="num">${i.kg?"1 kg":fmtW(i.w)}</td><td class="num">${fmtE(i.p)}</td><td>${i.src[1]?`<a href="${esc(i.src[1])}">${esc(i.src[0])}</a>`:esc(i.src[0])}</td></tr>`).join("");
+ownedUI();segUI();
+document.querySelectorAll(".seg").forEach(sg=>sg.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[sg.dataset.k]=b.dataset.v;segUI();run()}));
+$("bchips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("b").value=b.dataset.b;run()});
+$("owned").addEventListener("change",()=>{S.owned=[...document.querySelectorAll("#owned input:checked")].map(x=>x.value);run()});
+$("f").addEventListener("input",e=>{if(e.target.type==="number")run()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+run();
+}
+</script>
+<script src="../assets/config.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
