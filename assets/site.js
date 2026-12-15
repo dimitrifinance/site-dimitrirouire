@@ -4,10 +4,13 @@
   const root = document.body.dataset.root || "";
   const cfg = window.DR_CONFIG || { forms: {}, socials: {} };
   const s = cfg.socials || {};
+  /* Page d'inscription (<body data-landing>) : aucun lien de sortie, juste le nom
+     et les pages légales obligatoires. La seule action possible est l'inscription. */
+  const landing = document.body.hasAttribute("data-landing");
 
   const header = document.createElement("header");
   header.className = "dr-top";
-  header.innerHTML = `<div class="dr-wrap">
+  header.innerHTML = landing ? `<div class="dr-wrap"><span class="dr-logo">Dimitri Rouire</span></div>` : `<div class="dr-wrap">
     <a class="dr-logo" href="${root || "./"}">Dimitri Rouire</a>
     <nav class="dr-nav">
       <a href="${root}simulateur-velo/">Simulateur vélo</a>
@@ -20,9 +23,10 @@
   footer.className = "dr-foot";
   const social = [["YouTube", s.youtube], ["Instagram", s.instagram], ["Strava", s.strava]]
     .filter(([, u]) => u).map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join("");
+  const nt = landing ? ' target="_blank" rel="noopener"' : "";
   footer.innerHTML = `<div class="dr-wrap">
     <span>© ${new Date().getFullYear()} Dimitri Rouire</span>
-    <span class="links">${social}<a href="mailto:${cfg.contactEmail}">Contact</a><a href="${root}mentions-legales/">Mentions légales</a><a href="${root}confidentialite/">Confidentialité</a></span>
+    <span class="links">${landing ? "" : social + `<a href="mailto:${cfg.contactEmail}">Contact</a>`}<a href="${root}mentions-legales/"${nt}>Mentions légales</a><a href="${root}confidentialite/"${nt}>Confidentialité</a></span>
     </div>`;
   document.body.append(footer);
 
