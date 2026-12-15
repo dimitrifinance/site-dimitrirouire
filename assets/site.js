@@ -45,8 +45,9 @@
       return localStorage.getItem(KEY(r)) === "1";
     } catch { return false; }
   };
-  const unlock = (r) => {
+  const unlock = (r, next) => {
     try { localStorage.setItem(KEY(r), "1"); } catch {}
+    if (next) { location.href = next + (source !== "direct" ? "?src=" + encodeURIComponent(source) : ""); return; }
     document.documentElement.classList.remove("locked");
     document.dispatchEvent(new CustomEvent("dr:unlock", { detail: r }));
   };
@@ -54,7 +55,7 @@
   /* Formulaires : <form class="dr-form" data-ressource="slug"> avec prénom + email + case. */
   for (const form of document.querySelectorAll("form.dr-form[data-ressource]")) {
     const r = form.dataset.ressource;
-    if (form.dataset.gate !== undefined && unlocked(r)) { unlock(r); continue; }
+    if (form.dataset.gate !== undefined && unlocked(r)) { unlock(r, form.dataset.next); continue; }
     const msg = document.createElement("p");
     msg.className = "dr-msg";
     msg.setAttribute("role", "status");
@@ -89,7 +90,7 @@
           msg.innerHTML = `C'est bon, ton fichier est prêt.<br><a class="dr-btn" style="margin-top:14px" href="${encodeURI(file)}" target="_blank" rel="noopener">Télécharger</a>`;
           msg.classList.add("ok");
         } else {
-          unlock(r);
+          unlock(r, form.dataset.next);
         }
       } catch {
         msg.textContent = "Petit souci réseau, réessaie dans un instant.";

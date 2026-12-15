@@ -13,7 +13,7 @@ Site statique (HTML/CSS/JS, sans outil de build) publié sur GitHub Pages. Chaqu
 Apple : fond blanc (même en mode sombre), typo système (-apple-system / SF Pro, Inter en secours), encre #1d1d1f, gris #6e6e73, panneaux #f5f5f7, bleu #0071e3 pour liens et bouton principal, boutons pilule. Chiffres grands et lisibles, ils passent en vidéo. Pas de dégradés ni d'effets « générés ». Tutoiement. Ne jamais montrer de tracé GPS, de carte ni rien qui révèle d'où part Dimitri.
 
 ## Deux types de lead magnets
-1. **Outil en ligne** (ex. `simulateur-velo/`) : l'outil est utilisable, le résultat reste flouté sous une carte « prénom + email ». Après inscription il se débloque (mémorisé dans le navigateur). Le lien `?acces=1`, envoyé dans l'email de livraison, débloque directement sur un autre appareil. Formulaire : `<form class="dr-form" data-ressource="<slug>" data-gate>` placé dans `.gate`, contenu flouté dans `.res-inner`, `<html class="locked">`.
+1. **Outil en ligne** (ex. `simulateur-velo/`) : `<slug>/index.html` est une page d'inscription courte et centrée (icône, titre, une phrase, « Où est-ce que je t'envoie l'accès ? », prénom + email, mention RGPD sous le bouton). Formulaire `<form class="dr-form" data-ressource="<slug>" data-gate data-next="outil/">` : après l'inscription, redirection vers `<slug>/outil/` (en gardant `?src=`). `<slug>/outil/` renvoie vers l'inscription si l'accès n'est pas mémorisé dans le navigateur. Le lien `?acces=1` (email de livraison) débloque directement, sur n'importe quelle des deux pages.
 2. **Fichier** (Sheets, PDF) : même formulaire sans `data-gate`, et le lien du fichier dans `files` de `config.js` : un bouton « Télécharger » s'affiche après l'inscription.
 
 ## Ajouter un lead magnet
