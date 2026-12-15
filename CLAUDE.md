@@ -1,6 +1,6 @@
 # Site Dimitri Rouire — règles pour Claude
 
-Site statique (HTML/CSS/JS, sans outil de build) publié sur GitHub Pages. Chaque modification poussée sur `main` est en ligne en 1 à 2 minutes. Même fonctionnement que le site Dimitri Finance (`dimitrifinance/site-dimitrifinance`), mais marque, listes et DA séparées : ne jamais mélanger les deux.
+Site statique (HTML/CSS/JS, sans outil de build) publié sur GitHub Pages à l'adresse dimitrirouire.fr (le fichier `CNAME` doit rester `dimitrirouire.fr`, DNS chez OVH). Chaque modification poussée sur `main` est en ligne en 1 à 2 minutes. Même fonctionnement que le site Dimitri Finance (`dimitrifinance/site-dimitrifinance`), mais marque, listes et DA séparées : ne jamais mélanger les deux.
 
 ## Structure
 - `assets/style.css` : la DA du site (classes préfixées `dr-`).
