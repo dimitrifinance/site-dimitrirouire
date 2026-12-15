@@ -17,7 +17,7 @@ window.DR_CONFIG = {
   forms: {
     newsletter: "",
     byResource: {
-      "simulateur-velo": ""
+      "simulateur-velo": "https://b81792bd.sibforms.com/serve/MUIFAEyQeplMbry6eITZnuSZYekIk5Xeh0l1SDme9X3scvRAcW26t1cZAhb9TDq6z4fXqcKdvHRHSiaPpNdupCS1uhNQ9x7ySxY3q5F0mF4EZEa1Oywy-WFfv5tIa-lj5y4KIZBjY1VbgrxmHyTfqmjUwCIrjNy4CSQycnSUdj03mjI4jTjkwrlHMO8NcODpSDRTKZNfbP9UuKc-xA=="
     }
   },
   files: {},
